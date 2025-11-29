@@ -1,0 +1,245 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#<h1>Librarian</h1>#}
+{##}
+{#<a href="/myapp/librarian_addbooks_get/">Add books</a><br>#}
+{#<a href="/myapp/librarian_view_all_books_get/">View All books</a><br>#}
+{#<a href="/myapp/librarian_viewbooks_get/">View Added books</a><br>#}
+{#<a href="/myapp/librarian_viewrequests_get/">View Requests</a><br>#}
+{#<a href="/myapp/librarian_handleissues_get/">Handle Issues</a><br>#}
+{#<a href="/myapp/librarian_finesview_get/">Added Fines</a><br>#}
+{#<a href="/myapp/librarian_view_sharedbooks_get/">View Shared books</a><br>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>College Library Management System</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Library Management, College System, Book Exchange" name="keywords">
+    <meta content="College Library Management System with Old Student Book Exchange" name="description">
+
+    <!-- Favicon -->
+    <link href="/media/img/favicon.ico" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="/media/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="/media/css/style.css" rel="stylesheet">
+
+    <style>
+        /* ===== Modern Navbar Styling ===== */
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .navbar-brand h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .navbar-nav .nav-item {
+            margin: 0 8px;
+        }
+        .navbar-nav .nav-link {
+            font-weight: 600;
+            color: #333 !important;
+            padding: 8px 14px !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover {
+            background-color: #007bff;
+            color: #fff !important;
+            transform: translateY(-2px);
+        }
+        .navbar-nav .nav-link.active {
+            background-color: #0069d9;
+            color: #fff !important;
+        }
+        .btn-logout {
+            background: linear-gradient(45deg, #ff4d4d, #ff6b6b);
+            border: none;
+            color: #fff !important;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover {
+            background: linear-gradient(45deg, #ff3333, #ff4d4d);
+            transform: translateY(-1px);
+        }
+
+        /* Hover Dropdown */
+        .nav-item.dropdown:hover > .dropdown-menu {
+            display: block;
+            margin-top: 0;
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-item.dropdown:hover > .nav-link {
+            background-color: #007bff;
+            color: #fff !important;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 991px) {
+            .navbar-nav .nav-item {
+                margin: 4px 0;
+            }
+            .navbar-nav .nav-link {
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navbar Start -->
+<div class="container-fluid p-0">
+    <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 px-lg-5">
+        <a href="/myapp/librarianhome/" class="navbar-brand ml-lg-3">
+            <h1 class="m-0 text-uppercase text-primary">
+                <i class="fa fa-book mr-2"></i>Library
+            </h1>
+        </a>
+        <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
+            <div class="navbar-nav mx-auto py-0">
+
+                <!-- Books Dropdown -->
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Books</a>
+                    <div class="dropdown-menu m-0">
+                        <a href="/myapp/librarian_addbooks_get/#a" class="dropdown-item">Add Books</a>
+                        <a href="/myapp/librarian_viewbooks_get/#a" class="dropdown-item">View Added Books</a>
+                        <a href="/myapp/librarian_view_all_books_get/#a" class="dropdown-item">View All Books</a>
+                    </div>
+                </div>
+
+{#                <!-- Librarians Dropdown -->#}
+{#                <div class="nav-item dropdown">#}
+{#                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Librarians</a>#}
+{#                    <div class="dropdown-menu m-0">#}
+{#                        <a href="/myapp/admin_add_librarian_get/#a" class="dropdown-item">Add Librarian</a>#}
+{#                        <a href="/myapp/admin_view_librarians/#a" class="dropdown-item">View Librarians</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <!-- Students Dropdown -->#}
+{#                <div class="nav-item dropdown">#}
+{#                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Students</a>#}
+{#                    <div class="dropdown-menu m-0">#}
+{#                        <a href="/myapp/admin_view_curr_studnts/#a" class="dropdown-item">View Studying Students</a>#}
+{#                        <a href="/myapp/admin_view_old_studnts/#a" class="dropdown-item">View Old Students</a>#}
+{#                    </div>#}
+{#                </div>#}
+
+                <!-- Other Direct Links -->
+                <a class="nav-item nav-link" href="/myapp/librarian_viewrequests_get/#a">View Requests</a>
+                <a class="nav-item nav-link" href="/myapp/librarian_handleissues_get/#a">Handle Issues</a>
+                <a class="nav-item nav-link" href="/myapp/librarian_finesview_get/#a">Manage fines</a>
+                <a class="nav-item nav-link" href="/myapp/librarian_view_sharedbooks_get/#a">Manage Shared bookes</a>
+
+{#                <a class="nav-item nav-link" href="/myapp/admin_view_complaints/#a">View Complaints</a>#}
+{#                <a class="nav-item nav-link" href="/myapp/admin_view_feedback/#a">View Feedbacks</a>#}
+{#                <a class="nav-item nav-link" href="/myapp/admin_change_pwd_get/#a">Change Password</a>#}
+
+            </div>
+
+            <div class="ml-auto">
+                <a href="/myapp/logouts/" class="btn btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+</div>
+<!-- Navbar End -->
+
+
+<!-- Header Start -->
+<div class="jumbotron jumbotron-fluid position-relative overlay-bottom" style="margin-bottom: 90px;">
+    <div class="container text-center my-5 py-5">
+        <h1 class="text-white mt-4 mb-4">Smart Library for Smart Students</h1>
+        <h1 class="text-white display-1 mb-5">College Library Management System</h1>
+        <p class="text-white mb-4 lead">A digital solution for managing books, fines, and student exchanges efficiently.</p>
+    </div>
+</div>
+
+
+<div id="a">
+{% block body %}
+    {% endblock %}
+</div>
+
+<!-- Footer Start -->
+<div class="container-fluid position-relative overlay-top bg-dark text-white-50 py-5" style="margin-top: 90px;">
+    <div class="container mt-5 pt-5">
+        <div class="row">
+            <div class="col-md-6 mb-5">
+                <a href="#" class="navbar-brand">
+                    <h1 class="mt-n2 text-uppercase text-white"><i class="fa fa-book mr-3"></i>College Library</h1>
+                </a>
+                <p class="m-0">A digital platform for efficient library operations, fine management, and student book exchange — making resources accessible and affordable for all.</p>
+            </div>
+            <div class="col-md-6 mb-5">
+                <h3 class="text-white mb-4">Newsletter</h3>
+                <div class="w-100">
+                    <div class="input-group">
+                        <input type="text" class="form-control border-light" style="padding: 30px;" placeholder="Your Email Address">
+                        <div class="input-group-append"><button class="btn btn-primary px-4">Sign Up</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid bg-dark text-white-50 border-top py-4">
+    <div class="container text-center">
+        <p class="m-0">© 2025 College Library Management System</p>
+    </div>
+</div>
+<!-- Footer End -->
+
+<a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
+
+<!-- JavaScript Libraries -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+<script src="/media/lib/easing/easing.min.js"></script>
+<script src="/media/lib/waypoints/waypoints.min.js"></script>
+<script src="/media/lib/counterup/counterup.min.js"></script>
+<script src="/media/lib/owlcarousel/owl.carousel.min.js"></script>
+
+<!-- Template Javascript -->
+<script src="/media/css/main.js"></script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,265 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<h2>View Requests</h2>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#   <table>#}
+{#    </table><br>#}
+{#    <table width="200" class="table table-hover" border="1">#}
+{#        <tr>#}
+{#            <td>Book Name</td>#}
+{#            <td>Student Name</td>#}
+{#            <td>Date</td>#}
+{#            <td>Status</td>#}
+{#            <td>Actions</td>#}
+{#        </tr>#}
+{#        {% for i in data %}#}
+{#          <tr>#}
+{#            <td>{{ i.BOOK.name }}</td>#}
+{#            <td>{{ i.LOGIN.first_name }}</td>#}
+{#            <td>{{ i.date }}</td>#}
+{#            <td>{{ i.status }}</td>#}
+{#            <td>#}
+{#                <form method="post" action="/myapp/libr_verify_book_reqsts/">#}
+{#                    {% csrf_token %}#}
+{#                    {% if i.status == 'Booked' %}#}
+{#                        <button type="submit" name="accept" value="{{ i.id }}" class="btn-action reject">Accept</button>#}
+{#                        <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>#}
+{#                    {% elif i.status == 'Accepted' %}#}
+{#                        <button type="submit" name="reject" value="{{ i.id }}" class="btn-action accept">Reject</button>#}
+{#                    {% elif i.status == 'Rejected' %}#}
+{#                        <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>#}
+{#                    {% endif %}#}
+{#                </form>#}
+{#            </td>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+{#    </table>#}
+{#</body>#}
+{##}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+<div class="container-fluid px-4 py-4">
+    <style>
+        .requests-wrapper {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            padding: 30px 25px;
+            margin-top: 10px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #b8dfc2;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .requests-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .requests-table th {
+            padding: 14px 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .requests-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f1f3f4;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+
+        .requests-table tbody tr:hover {
+            background-color: #f9fafb;
+            transition: 0.3s ease;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-booked {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .status-accepted {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+        }
+
+        .status-rejected {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .action-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-action.accept {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+        }
+
+        .btn-action.accept:hover {
+            background: linear-gradient(135deg, #219a52, #1e8449);
+            transform: translateY(-2px);
+        }
+
+        .btn-action.reject {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .btn-action.reject:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 40px 0;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .requests-wrapper {
+                padding: 20px;
+            }
+
+            .btn-action {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+
+    {% for i in messages %}
+        <div class="message">{{ i }}</div>
+    {% endfor %}
+
+    <div class="requests-wrapper">
+        <h2 class="page-title">View Requests</h2>
+
+        <table class="requests-table">
+            <thead>
+                <tr>
+                    <th>Book Name</th>
+                    <th>Student Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr>
+                    <td>{{ i.BOOK.name }}</td>
+                    <td>{{ i.LOGIN.first_name }}</td>
+                    <td>{{ i.date }}</td>
+                    <td>
+                        <span class="status-badge
+                            {% if i.status == 'Booked' %}status-booked
+                            {% elif i.status == 'Accepted' %}status-accepted
+                            {% elif i.status == 'Rejected' %}status-rejected
+                            {% endif %}">
+                            {{ i.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post" action="/myapp/libr_verify_book_reqsts/" class="action-form">
+                            {% csrf_token %}
+                            {% if i.status == 'Booked' %}
+                                <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>
+                                <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>
+                            {% elif i.status == 'Accepted' %}
+                                <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>
+                            {% elif i.status == 'Rejected' %}
+                                <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="empty-row">
+                    <td colspan="5">No book requests found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

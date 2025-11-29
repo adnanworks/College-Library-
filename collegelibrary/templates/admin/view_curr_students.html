@@ -1,0 +1,280 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#   <table>#}
+{#    </table><br>#}
+{#    <table width="200" class="table table-hover" border="1">#}
+{#        <tr>#}
+{#            <td>Name</td>#}
+{#            <td>Email</td>#}
+{#            <td>Department</td>#}
+{#            <td>Register number</td>#}
+{#            <td>Semester</td>#}
+{#            <td>Gender</td>#}
+{#            <td>Phone</td>#}
+{#            <td>Photo</td>#}
+{#            <td>Status</td>#}
+{#            <td>Actions</td>#}
+{#        </tr>#}
+{#        {% for i in data %}#}
+{#          <tr>#}
+{#            <td>{{ i.name }}</td>#}
+{#            <td>{{ i.email }}</td>#}
+{#            <td>{{ i.department }}</td>#}
+{#            <td>{{ i.registernumber }}</td>#}
+{#            <td>{{ i.semester }}</td>#}
+{#            <td>{{ i.gender }}</td>#}
+{#            <td>{{ i.phone }}</td>#}
+{#            <td>#}
+{#                <img src="{{ i.photo.url }}" alt="Student Photo" width="80" height="80">#}
+{#            </td>#}
+{#            <td>{{ i.status }}</td>#}
+{#            <td>#}
+{#                <form method="post" action="/myapp/verify_curr_student_post/">#}
+{#                    {% csrf_token %}#}
+{#                    {% if i.status == 'Active' %}#}
+{#                        <button type="submit" name="block" value="{{ i.id }}" class="btn-action reject">Block</button>#}
+{#                    {% elif i.status == 'Blocked' %}#}
+{#                        <button type="submit" name="unblock" value="{{ i.id }}" class="btn-action accept">Unblock</button>#}
+{#                    {% endif %}#}
+{#                </form>#}
+{#            </td>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+{#    </table>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<style>
+
+
+
+    body, html {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%) !important;
+        overflow-x: hidden;
+    }
+
+    /* Override Django admin container if it exists */
+    .content, .container, .module {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .students-container {
+        width: 100%;
+        margin: 0 auto;
+        background: white;
+        border-radius: 0; /* remove curve to match full width */
+        box-shadow: none;
+        padding: 20px 40px;
+        border-top: 4px solid #667eea;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 10px 0 25px 0;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2980b9);
+        border-radius: 2px;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 0;
+        overflow: hidden;
+    }
+
+    .students-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .students-table th,
+    .students-table td {
+        padding: 14px 12px;
+        text-align: left;
+        font-size: 0.9rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .students-table tbody tr:hover {
+        background-color: #f8fafc;
+        transition: 0.2s ease;
+    }
+
+    .student-photo {
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #e9ecef;
+        transition: transform 0.3s ease;
+    }
+
+    .student-photo:hover {
+        transform: scale(1.6);
+        z-index: 10;
+        position: relative;
+    }
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .status-blocked {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .action-form {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action.block {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .btn-action.unblock {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+        background: #f8f9fa;
+        font-size: 1rem;
+    }
+
+    /* Responsive fix */
+    @media (max-width: 992px) {
+        .students-container {
+            padding: 15px;
+        }
+
+        .students-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+
+
+</style>
+{% for i in messages %}
+    {{ i }}
+{% endfor %}
+<div class="students-container">
+    <h1 class="page-title">Student Management</h1>
+
+    <table class="students-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Register No</th>
+                <th>Semester</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Photo</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in data %}
+            <tr>
+                <td>{{ i.name }}</td>
+                <td>{{ i.email }}</td>
+                <td>{{ i.department }}</td>
+                <td>{{ i.registernumber }}</td>
+                <td>{{ i.semester }}</td>
+                <td>{{ i.gender }}</td>
+                <td>{{ i.phone }}</td>
+                <td>
+                    <img src="{{ i.photo.url }}" alt="Student Photo" width="60" height="60" class="student-photo">
+                </td>
+                <td>
+                    <span class="status-badge {% if i.status == 'Active' %}status-active{% else %}status-blocked{% endif %}">
+                        {{ i.status }}
+                    </span>
+                </td>
+                <td>
+                    <form method="post" action="/myapp/verify_curr_student_post/" class="action-form">
+                        {% csrf_token %}
+                        {% if i.status == 'Active' %}
+                            <button type="submit" name="block" value="{{ i.id }}" class="btn-action block">Block</button>
+                        {% else %}
+                            <button type="submit" name="unblock" value="{{ i.id }}" class="btn-action unblock">Unblock</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="empty-state">No students found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

@@ -1,0 +1,315 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#   <table>#}
+{#    </table><br>#}
+{#    <table width="200" class="table table-hover" border="1">#}
+{#        <tr>#}
+{#            <td>Name</td>#}
+{#            <td>Email</td>#}
+{#            <td>Department</td>#}
+{#            <td>Register number</td>#}
+{#            <td>Gender</td>#}
+{#            <td>Phone</td>#}
+{#            <td>Photo</td>#}
+{#            <td>Passout</td>#}
+{#            <td>Status</td>#}
+{#            <td>Actions</td>#}
+{#        </tr>#}
+{#        {% for i in data %}#}
+{#          <tr>#}
+{#            <td>{{ i.name }}</td>#}
+{#            <td>{{ i.email }}</td>#}
+{#            <td>{{ i.department }}</td>#}
+{#            <td>{{ i.registernumber }}</td>#}
+{#            <td>{{ i.gender }}</td>#}
+{#            <td>{{ i.phone }}</td>#}
+{#            <td>{{ i.photo.url }}</td>#}
+{#            <td>{{ i.passout }}</td>#}
+{#            <td>{{ i.status }}</td>#}
+{#            <td>#}
+{#                <form method="post" action="/myapp/verify_old_student_post/">#}
+{#                    {% csrf_token %}#}
+{#                    {% if i.status == 'Active' %}#}
+{#                        <button type="submit" name="block" value="{{ i.id }}" class="btn-action reject">Block</button>#}
+{#                    {% elif i.status == 'Blocked' %}#}
+{#                        <button type="submit" name="unblock" value="{{ i.id }}" class="btn-action accept">Unblock</button>#}
+{#                    {% endif %}#}
+{#                </form>#}
+{#            </td>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+{#    </table>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<style>
+    /* Reset Django admin layout spacing */
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%) !important;
+        overflow-x: hidden;
+    }
+
+    #content, .content, .container, .module {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    /* Main container */
+    .alumni-container {
+        width: 100%;
+        margin: 0;
+        background: white;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 25px 40px;
+        border-top: 4px solid #667eea;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 10px 0 30px 0;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2980b9);
+        border-radius: 2px;
+    }
+
+    /* Table styling */
+    .alumni-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 0;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .alumni-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .alumni-table th,
+    .alumni-table td {
+        padding: 14px 12px;
+        text-align: left;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f1f3f4;
+        vertical-align: middle;
+    }
+
+    .alumni-table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .alumni-table tbody tr:hover {
+        background-color: #f8fafc;
+        transition: 0.2s ease;
+    }
+
+    .alumni-table tbody tr:nth-child(even) {
+        background-color: #fafbfc;
+    }
+
+    .student-photo {
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #e9ecef;
+        transition: transform 0.3s ease;
+        width: 70px;
+        height: 70px;
+    }
+
+    .student-photo:hover {
+        transform: scale(1.6);
+        z-index: 10;
+        position: relative;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .no-photo {
+        color: #a0aec0;
+        font-style: italic;
+        font-size: 0.85rem;
+        padding: 6px 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .passout-year {
+        font-weight: 600;
+        color: #8e44ad;
+        background: #f8f9fa;
+        padding: 6px 12px;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-active {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .status-blocked {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .action-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+    }
+
+    .btn-action.block {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .btn-action.unblock {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+        background: #f8f9fa;
+        font-size: 1rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+        .alumni-container {
+            padding: 15px;
+        }
+
+        .alumni-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="alumni-container">
+    <h1 class="page-title">Old Students Management</h1>
+
+    <table class="alumni-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Register No</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Photo</th>
+                <th>Passout</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in data %}
+            <tr>
+                <td>{{ i.name }}</td>
+                <td>{{ i.email }}</td>
+                <td>{{ i.department }}</td>
+                <td>{{ i.registernumber }}</td>
+                <td>{{ i.gender }}</td>
+                <td>{{ i.phone }}</td>
+                <td>
+                    {% if i.photo and i.photo.url %}
+                        <img src="{{ i.photo.url }}" alt="Photo" class="student-photo">
+                    {% else %}
+                        <span class="no-photo">No Photo</span>
+                    {% endif %}
+                </td>
+                <td><span class="passout-year">{{ i.passout }}</span></td>
+                <td>
+                    <span class="status-badge {% if i.status == 'Active' %}status-active{% else %}status-blocked{% endif %}">
+                        {{ i.status }}
+                    </span>
+                </td>
+                <td>
+                    <form method="post" action="/myapp/verify_old_student_post/" class="action-form">
+                        {% csrf_token %}
+                        {% if i.status == 'Active' %}
+                            <button type="submit" name="block" value="{{ i.id }}" class="btn-action block">Block</button>
+                        {% else %}
+                            <button type="submit" name="unblock" value="{{ i.id }}" class="btn-action unblock">Unblock</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="empty-state">No Students found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+    <br><br><br>
+{% endblock %}

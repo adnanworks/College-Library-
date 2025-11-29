@@ -1,0 +1,552 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{##}
+{#<table border="1">#}
+{#    <thead>#}
+{#        <tr>#}
+{#            <th>Name</th>#}
+{#            <th>Email</th>#}
+{#            <th>Place</th>#}
+{#            <th>Phone</th>#}
+{#            <th>Photo</th>#}
+{#            <th>Qualification</th>#}
+{#            <th>Actions</th>#}
+{#        </tr>#}
+{#    </thead>#}
+{#    <tbody>#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#            <td>{{ i.name }}</td>#}
+{#            <td>{{ i.email }}</td>#}
+{#            <td>{{ i.place }}</td>#}
+{#            <td>{{ i.phone }}</td>#}
+{#            <td>#}
+{#                <img src="{{ i.photo.url }}" alt="Dermatologist" width="50" height="50">#}
+{#            </td>#}
+{#            <td>{{ i.qualification }}</td>#}
+{##}
+{#            <td>#}
+{#                <a href="/myapp/edit_librarian_get/{{ i.id }}">Edit</a>#}
+{#                <a href="/myapp/delete_librarian/{{ i.id }}">Delete</a>#}
+{#            </td>#}
+{#        </tr>#}
+{#        {% empty %}#}
+{#        <tr>#}
+{#            <td colspan="10">No Librarians found.</td>#}
+{#        </tr>#}
+{#        {% endfor %}#}
+{#    </tbody>#}
+{#</table>#}
+{##}
+{#<div>#}
+{#    <a href="/myapp/admin_add_librarian_get/">Add New Librarian</a>#}
+{#</div>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Management</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #6c757d;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8f9fa;
+            --dark: #1f2937;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        body {
+            background-color: #f9fafb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .librarians-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .librarians-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            table-layout: fixed;
+        }
+
+        .librarians-table thead {
+            background: var(--primary);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .librarians-table th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarians-table td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarians-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .librarians-table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .librarian-photo {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+        }
+
+        .librarian-name {
+            font-weight: 600;
+            color: var(--dark);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarian-email {
+            color: var(--primary);
+            font-size: 0.8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarian-place {
+            color: var(--secondary);
+            font-size: 0.8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarian-phone {
+            font-weight: 500;
+            color: var(--dark);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .librarian-qualification {
+            background: var(--light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--secondary);
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1px solid;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background: white;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-edit:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: white;
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--secondary);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .empty-subtext {
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .actions-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            width: 100%;
+        }
+
+        /* Column width adjustments for better fit */
+        .librarians-table th:nth-child(1),
+        .librarians-table td:nth-child(1) {
+            width: 15%;
+        }
+
+        .librarians-table th:nth-child(2),
+        .librarians-table td:nth-child(2) {
+            width: 20%;
+        }
+
+        .librarians-table th:nth-child(3),
+        .librarians-table td:nth-child(3) {
+            width: 12%;
+        }
+
+        .librarians-table th:nth-child(4),
+        .librarians-table td:nth-child(4) {
+            width: 12%;
+        }
+
+        .librarians-table th:nth-child(5),
+        .librarians-table td:nth-child(5) {
+            width: 10%;
+        }
+
+        .librarians-table th:nth-child(6),
+        .librarians-table td:nth-child(6) {
+            width: 16%;
+        }
+
+        .librarians-table th:nth-child(7),
+        .librarians-table td:nth-child(7) {
+            width: 15%;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                padding: 15px;
+            }
+
+            .librarians-table {
+                font-size: 0.8rem;
+            }
+
+            .librarians-table th,
+            .librarians-table td {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                padding: 10px;
+                max-width: 100%;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+                margin-bottom: 1rem;
+            }
+
+            .librarians-table {
+                min-width: 800px;
+                font-size: 0.8rem;
+            }
+
+            .librarians-table th,
+            .librarians-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .btn {
+                padding: 0.4rem 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            .actions-footer {
+                justify-content: center;
+            }
+
+            .empty-state {
+                padding: 2rem 1rem;
+            }
+
+            .empty-icon {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 8px;
+            }
+
+            .page-title {
+                font-size: 1.25rem;
+            }
+
+            .librarians-count {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .btn-add {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.875rem;
+            }
+
+            .empty-text {
+                font-size: 1rem;
+            }
+
+            .empty-subtext {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Ensure everything fits within viewport */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+{% for i in messages %}
+{{ i }}
+{% endfor %}
+<div class="container">
+    <div class="header">
+        <h1 class="page-title">Library Staff Management</h1>
+        <div class="librarians-count">{{ data|length }} Librarian{{ data|length|pluralize }}</div>
+    </div>
+
+    <div class="table-wrapper">
+        {% if data %}
+            <table class="librarians-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Place</th>
+                        <th>Phone</th>
+                        <th>Photo</th>
+                        <th>Qualification</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in data %}
+                    <tr>
+                        <td>
+                            <div class="librarian-name">{{ i.name }}</div>
+                        </td>
+                        <td>
+                            <div class="librarian-email">{{ i.email }}</div>
+                        </td>
+                        <td>
+                            <div class="librarian-place">{{ i.place }}</div>
+                        </td>
+                        <td class="librarian-phone">{{ i.phone }}</td>
+                        <td>
+                            {% if i.photo %}
+                                <img src="{{ i.photo.url }}" alt="{{ i.name }}" class="librarian-photo">
+                            {% else %}
+                                <div style="width: 50px; height: 50px; background: var(--light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--secondary); font-size: 0.7rem;">
+                                    No Photo
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="librarian-qualification">{{ i.qualification }}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="/myapp/edit_librarian_get/{{ i.id }}#a" class="btn btn-edit">Edit</a>
+                                <a href="/myapp/delete_librarian/{{ i.id }}" class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this librarian?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">👨‍💼</div>
+                <div class="empty-text">No Librarians Found</div>
+                <div class="empty-subtext">Get started by adding your first librarian to manage the library</div>
+                <a href="/myapp/admin_add_librarian_get/" class="btn-add">
+                    <span>+ Add First Librarian</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if data %}
+    <div class="actions-footer">
+        <a href="/myapp/admin_add_librarian_get/" class="btn-add">
+            <span>+ Add New Librarian</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
+{% endblock %}

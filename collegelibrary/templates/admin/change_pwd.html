@@ -1,0 +1,294 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{# <div class="container d-flex justify-content-center align-items-center vh-100">#}
+{#    <div class="card shadow p-4" style="width: 100%; max-width: 400px;">#}
+{#      <h4 class="text-center mb-4">Change Password</h4>#}
+{#      <form method="post" action="/myapp/admin_changepassword_post/">#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="currentPassword" class="form-label">Current Password</label>#}
+{#          <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password" name="cpassword">#}
+{#        </div>#}
+{#        <div class="mb-3">#}
+{#          <label for="newPassword" class="form-label">New Password</label>#}
+{#          <input type="password" class="form-control" id="newPassword" placeholder="Enter new password" name="npassword">#}
+{#        </div>#}
+{#        <div class="mb-3">#}
+{#          <label for="confirmPassword" class="form-label">Confirm Password</label>#}
+{#          <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password" name="confirmPassword">#}
+{#        </div>#}
+{#        <div class="d-grid">#}
+{#          <button type="submit" class="btn btn-primary">Change</button>#}
+{#        </div>#}
+{#      </form>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+{##}
+{% extends 'admin/home.html' %}
+{% block body %}
+<style>
+/* Keep styling scoped so it won't fight admin styles too aggressively */
+:root { box-sizing: border-box; }
+
+/* Ensure admin content area doesn't squash our layout */
+#content, .content, .module {
+  box-sizing: border-box;
+}
+
+/* Outer wrapper that sits inside admin content block */
+.change-password-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 20px;
+  min-height: calc(100vh - 120px);
+  box-sizing: border-box;
+}
+
+/* card */
+.cp-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255,255,255,0.98);
+  border-radius: 14px;
+  padding: 34px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(0,0,0,0.04);
+  backdrop-filter: blur(6px);
+  box-sizing: border-box;
+}
+
+/* title */
+.cp-card h4 {
+  margin: 0 0 18px 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+}
+
+/* inputs */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+}
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #e6e9ef;
+  font-size: 0.98rem;
+  transition: box-shadow .18s ease, border-color .18s ease, transform .12s ease;
+  background: #fff;
+  box-sizing: border-box;
+}
+.form-control:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 6px 20px rgba(99,102,241,0.12);
+  transform: translateY(-1px);
+}
+
+/* submit */
+.btn-submit {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg,#6366f1,#7c3aed);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-submit:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.btn-submit:not(:disabled):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(99,102,241,0.18);
+}
+
+/* requirement notes */
+.req-list { margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.88rem; color: #6b7280; }
+.req-list li { display:flex; gap:.6rem; align-items:center; margin:6px 0; }
+.req-dot { width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 10px; }
+.req-valid { color:#16a34a; }
+.req-invalid { color:#ef4444; }
+
+/* strength bar */
+.strength-track { height:6px; background:#f1f5f9; border-radius:6px; overflow:hidden; margin-top:8px; }
+.strength-bar { height:100%; width:0%; transition: width .22s ease; }
+.str-weak { background:#ef4444; width:33%; }
+.str-medium { background:#f59e0b; width:66%; }
+.str-strong { background:#16a34a; width:100%; }
+
+/* small messages */
+.msg { font-size:0.88rem; margin-top:6px; display:none; }
+.msg.error { color:#ef4444; }
+.msg.ok { color:#16a34a; }
+
+/* message styling (added, no design change) */
+.alert-msg {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #3730a3;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* responsive */
+@media (max-width:520px){
+  .change-password-wrapper { padding: 28px 12px; min-height: calc(100vh - 100px); }
+  .cp-card { padding: 22px; }
+  .cp-card h4 { font-size:1.25rem; }
+}
+</style>
+
+<div class="change-password-wrapper">
+  <div class="cp-card" role="region" aria-label="Change password form">
+
+    {% for i in messages %}
+      <div class="alert-msg">{{ i }}</div>
+    {% endfor %}
+
+    <h4>Change Password</h4>
+
+    <form id="cpForm" method="post" action="/myapp/admin_changepassword_post/">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="currentPassword">Current Password</label>
+        <input id="currentPassword" name="cpassword" class="form-control" type="password" placeholder="Enter current password" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="newPassword">New Password</label>
+        <input id="newPassword" name="npassword" class="form-control" type="password" placeholder="Enter new password" required>
+        <div class="strength-track"><div id="strengthBar" class="strength-bar"></div></div>
+
+        <ul class="req-list">
+          <li id="r-length" class="req-invalid"><span class="req-dot" style="background:#ef4444"></span> At least 8 characters</li>
+          <li id="r-upper" class="req-invalid"><span class="req-dot" style="background:#ef4444"></span> One uppercase letter</li>
+          <li id="r-special" class="req-invalid"><span class="req-dot" style="background:#ef4444"></span> One special character</li>
+        </ul>
+
+        <div id="passMsg" class="msg error">Password must meet all requirements.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" name="confirmPassword" class="form-control" type="password" placeholder="Confirm new password" required>
+        <div id="confirmMsg" class="msg error">Passwords do not match</div>
+        <div id="confirmOk" class="msg ok">Passwords match ✓</div>
+      </div>
+
+      <div class="form-group" style="margin-top:18px">
+        <button id="submitBtn" class="btn-submit" type="submit" disabled>Change Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const newPass = document.getElementById('newPassword');
+  const confirmPass = document.getElementById('confirmPassword');
+  const submitBtn = document.getElementById('submitBtn');
+  const strengthBar = document.getElementById('strengthBar');
+
+  const rLength = document.getElementById('r-length');
+  const rUpper = document.getElementById('r-upper');
+  const rSpecial = document.getElementById('r-special');
+
+  const passMsg = document.getElementById('passMsg');
+  const confirmMsg = document.getElementById('confirmMsg');
+  const confirmOk  = document.getElementById('confirmOk');
+
+  function checkRequirements(pwd){
+    const hasLength = pwd.length >= 8;
+    const hasUpper  = /[A-Z]/.test(pwd);
+    const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd);
+
+    if(hasLength){ rLength.className='req-valid'; rLength.querySelector('.req-dot').style.background='#16a34a'; }
+    else { rLength.className='req-invalid'; rLength.querySelector('.req-dot').style.background='#ef4444'; }
+
+    if(hasUpper){ rUpper.className='req-valid'; rUpper.querySelector('.req-dot').style.background='#16a34a'; }
+    else { rUpper.className='req-invalid'; rUpper.querySelector('.req-dot').style.background='#ef4444'; }
+
+    if(hasSpecial){ rSpecial.className='req-valid'; rSpecial.querySelector('.req-dot').style.background='#16a34a'; }
+    else { rSpecial.className='req-invalid'; rSpecial.querySelector('.req-dot').style.background='#ef4444'; }
+
+    let score = (hasLength?1:0) + (hasUpper?1:0) + (hasSpecial?1:0);
+
+    strengthBar.className = 'strength-bar';
+    if(score === 1) strengthBar.classList.add('str-weak');
+    else if(score === 2) strengthBar.classList.add('str-medium');
+    else if(score === 3) strengthBar.classList.add('str-strong');
+
+    return hasLength && hasUpper && hasSpecial;
+  }
+
+  function checkConfirm(){
+    const a = newPass.value;
+    const b = confirmPass.value;
+    if(!b){
+      confirmMsg.style.display='none';
+      confirmOk.style.display='none';
+      return false;
+    }
+    if(a !== b){
+      confirmMsg.style.display='block';
+      confirmOk.style.display='none';
+      return false;
+    } else {
+      confirmMsg.style.display='none';
+      confirmOk.style.display='block';
+      return true;
+    }
+  }
+
+  function validateForm(){
+    const validPwd = checkRequirements(newPass.value);
+    const match = checkConfirm();
+    passMsg.style.display = validPwd ? 'none' : (newPass.value ? 'block' : 'none');
+    submitBtn.disabled = !(validPwd && match && document.getElementById('currentPassword').value.trim().length>0);
+  }
+
+  newPass.addEventListener('input', validateForm);
+  confirmPass.addEventListener('input', validateForm);
+  document.getElementById('currentPassword').addEventListener('input', validateForm);
+
+  document.getElementById('cpForm').addEventListener('submit', function(e){
+    if(!(checkRequirements(newPass.value) && checkConfirm() && document.getElementById('currentPassword').value.trim().length>0)){
+      e.preventDefault();
+      alert('Please fix password requirements and confirmation before submitting.');
+    }
+  });
+})();
+</script>
+{% endblock %}
+
+
+
+

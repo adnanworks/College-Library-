@@ -1,0 +1,446 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<div class="container py-5">#}
+{##}
+{#  <div class="mb-4">#}
+{#    <h3>Add New Book</h3>#}
+{#  </div>#}
+{##}
+{#  <div class="card shadow-sm">#}
+{#    <div class="card-body">#}
+{#      <form action="/myapp/admin_addbooks_post/" method="post" enctype="multipart/form-data">#}
+{##}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="bookname" class="form-label">Book Name</label>#}
+{#          <input type="text" class="form-control" id="bname" name="bookname" placeholder="Enter book name">#}
+{#        </div>#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="authorname" class="form-label">Author Name</label>#}
+{#          <input type="text" class="form-control" id="authorname" name="authorname" placeholder="Enter author name">#}
+{#        </div>#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="price" class="form-label">Price</label>#}
+{#          <input type="number" step="0.01" class="form-control" id="price" name="price" placeholder="Enter price">#}
+{#        </div>#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="details" class="form-label">Details</label>#}
+{#          <input type="text" class="form-control" id="details" name="details" placeholder="Enter details">#}
+{#        </div>#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="language" class="form-label">Language</label>#}
+{#          <select class="form-select" id="language" name="language">#}
+{#            <option value="">Select a language</option>#}
+{#            <option value="english">English</option>#}
+{#            <option value="hindi">Hindi</option>#}
+{#            <option value="malayalam">Malayalam</option>#}
+{#            <option value="tamil">Tamil</option>#}
+{#            <option value="kannada">Kannada</option>#}
+{#            <option value="sanskrit">Sanskrit</option>#}
+{#          </select>#}
+{#        </div>#}
+{##}
+{##}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="Bookimage" class="form-label">Image</label>#}
+{#          <input type="file" class="form-control" id="bookimage" name="bookimage">#}
+{#        </div>#}
+{##}
+{#        <div class="mb-3">#}
+{#          <label for="eYear" class="form-label">Established Year</label>#}
+{#          <input type="number" class="form-control" id="eYear" name="eYear"#}
+{#                 placeholder="Enter year" min="1900" max="2099" step="1">#}
+{#        </div>#}
+{##}
+{#        <div class="d-flex justify-content-end">#}
+{#          <button type="submit" class="btn btn-success">Add Book</button>#}
+{#        </div>#}
+{##}
+{#      </form>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#</div>#}
+{##}
+{#</body>#}
+{#</html>#}
+{##}
+{#{% endblock %}#}
+
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Book</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container.py-5 {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #e1e5eb;
+            border-radius: var(--radius);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+            outline: none;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .input-hint {
+            font-size: 0.875rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-custom {
+            border: 1px dashed #e1e5eb;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-custom:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-input-text {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .file-input-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        /* Validation styles */
+        .form-control:invalid, .form-select:invalid {
+            border-color: #e63946;
+        }
+
+        .form-control:valid, .form-select:valid {
+            border-color: #2a9d8f;
+        }
+
+        .error-message {
+            color: #e63946;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-control:invalid + .error-message {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .form-footer {
+                justify-content: center;
+            }
+
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="page-header">
+        <h1 class="page-title">Add New Book</h1>
+        <p class="page-subtitle">Expand the library collection by adding new books</p>
+    </div>
+
+    <div class="form-card">
+        <div class="card-header">
+            <h2 class="card-title">Book Information</h2>
+        </div>
+        <div class="card-body">
+            <form action="/myapp/admin_addbooks_post/" method="post" enctype="multipart/form-data" id="bookForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="bookname" class="form-label">Book Name</label>
+                    <input type="text" class="form-control" id="bname" name="bookname" placeholder="Enter book name" required pattern="[a-z A-Z]*">
+                    <div class="error-message">Please provide a valid book name</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="authorname" class="form-label">Author Name</label>
+                    <input type="text" class="form-control" id="authorname" name="authorname" placeholder="Enter author name" required pattern="[a-z A-Z]*">
+                    <div class="error-message">Please provide a valid author name</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="price" class="form-label">Price</label>
+                    <input type="number" step="0.01" class="form-control" id="price" name="price" placeholder="Enter price" min="0" required>
+                    <div class="error-message">Please provide a valid price</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="details" class="form-label">Details</label>
+                    <input type="text" class="form-control" id="details" name="details" placeholder="Enter book details" required>
+                    <div class="error-message">Please provide book details</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="language" class="form-label">Language</label>
+                    <select class="form-select" id="language" name="language" required>
+                        <option value="">Select a language</option>
+                        <option value="english">English</option>
+                        <option value="hindi">Hindi</option>
+                        <option value="malayalam">Malayalam</option>
+                        <option value="tamil">Tamil</option>
+                        <option value="kannada">Kannada</option>
+                        <option value="sanskrit">Sanskrit</option>
+                    </select>
+                    <div class="error-message">Please select a language</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookimage" class="form-label">Book Cover Image</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-input-custom">
+                            <div class="file-input-icon">📁</div>
+                            <div class="file-input-text">Click to upload book cover image</div>
+                        </div>
+                        <input type="file" class="form-control" id="bookimage" name="bookimage" accept="image/*">
+                    </div>
+                    <div class="input-hint">Supported formats: JPG, PNG, GIF. Max size: 5MB</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="eYear" class="form-label">Publication Year</label>
+                    <input type="number" class="form-control" id="eYear" name="eYear"
+                           placeholder="Enter publication year" min="1900" max="2099" step="1" required>
+                    <div class="error-message">Please enter a valid year between 1900 and 2099</div>
+                </div>
+
+                <div class="form-footer">
+                    <button type="submit" class="btn-submit">
+                        <span>Add Book</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation and enhanced interactions
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('bookForm');
+        const fileInput = document.getElementById('bookimage');
+        const fileInputCustom = document.querySelector('.file-input-custom');
+        const fileInputText = document.querySelector('.file-input-text');
+
+        // File input styling
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const fileName = this.files[0].name;
+                fileInputText.textContent = fileName;
+                fileInputCustom.style.borderColor = '#2a9d8f';
+                fileInputCustom.style.backgroundColor = 'rgba(42, 157, 143, 0.05)';
+            }
+        });
+
+        // Real-time validation
+        const inputs = form.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                // Remove error styling when user starts typing
+                if (this.validity.valid) {
+                    this.style.borderColor = '#2a9d8f';
+                }
+            });
+        });
+
+        function validateField(field) {
+            if (!field.validity.valid) {
+                field.style.borderColor = '#e63946';
+            } else {
+                field.style.borderColor = '#2a9d8f';
+            }
+        }
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+
+            inputs.forEach(input => {
+                validateField(input);
+                if (!input.validity.valid) {
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields correctly.');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+{% endblock %}

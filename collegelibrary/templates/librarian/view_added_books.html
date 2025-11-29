@@ -1,0 +1,274 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#<h1>View books</h1>#}
+{#<div>#}
+{#  <div>#}
+{#    <table border="1">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>Sl no</th>#}
+{#          <th>Name</th>#}
+{#          <th>Author name</th>#}
+{#          <th>Price</th>#}
+{#          <th>Details</th>#}
+{#          <th>Language</th>#}
+{#          <th>Established year</th>#}
+{#          <th>Image</th>#}
+{#          <th>Actions</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td>{{ i.name }}</td>#}
+{#          <td>{{ i.authorname }}</td>#}
+{#          <td>₹{{ i.price }}</td>#}
+{#          <td>{{ i.details }}</td>#}
+{#          <td>{{ i.language }}</td>#}
+{#          <td>{{ i.establishedyear }}</td>#}
+{#          <td>#}
+{#            {% if i.image %}#}
+{#              <img src="{{ i.image.url }}" alt="{{ i.name }}" width="60" height="60">#}
+{#            {% else %}#}
+{#              No Image#}
+{#            {% endif %}#}
+{#          </td>#}
+{#          <td>#}
+{#            <a href="/myapp/librarian_book_edit_get/{{ i.id }}">Edit</a>#}
+{#            <a href="/myapp/librarian_book_delete/{{ i.id }}" onclick="return confirm('Are you sure you want to delete this Book?');">Delete</a>#}
+{#          </td>#}
+{#        </tr>#}
+{#        {% empty %}#}
+{##}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{#</div>#}
+{##}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+
+    {% for i in messages %}
+        {{ i }}
+    {% endfor %}
+<div class="container-fluid px-4 py-4">
+    <style>
+        .page-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+
+        .books-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .books-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .books-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .books-table th {
+            padding: 16px 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+        }
+
+        .books-table td {
+            padding: 14px 12px;
+            font-size: 0.95rem;
+            color: #333;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .books-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .price {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .book-image {
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .book-image:hover {
+            transform: scale(1.7);
+            position: relative;
+            z-index: 5;
+        }
+
+        .no-image {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .action-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .edit-link,
+        .delete-link {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .edit-link {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .edit-link:hover {
+            background: linear-gradient(135deg, #2980b9, #1f6399);
+        }
+
+        .delete-link {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .delete-link:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 50px 20px;
+            color: #7f8c8d;
+            font-size: 1rem;
+            background: #f9f9f9;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .page-title {
+                font-size: 1.6rem;
+                margin-bottom: 20px;
+            }
+
+            .books-table th,
+            .books-table td {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+            }
+
+            .action-links {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .edit-link,
+            .delete-link {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <h1 class="page-title">View Books</h1>
+
+    <div class="books-card">
+        <table class="books-table">
+            <thead>
+                <tr>
+                    <th>Sl no</th>
+                    <th>Name</th>
+                    <th>Author name</th>
+                    <th>Price</th>
+                    <th>Details</th>
+                    <th>Language</th>
+                    <th>Established year</th>
+                    <th>Image</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i.name }}</td>
+                    <td>{{ i.authorname }}</td>
+                    <td class="price">₹{{ i.price }}</td>
+                    <td>{{ i.details }}</td>
+                    <td>{{ i.language }}</td>
+                    <td>{{ i.establishedyear }}</td>
+                    <td>
+                        {% if i.image %}
+                            <img src="{{ i.image.url }}" alt="{{ i.name }}" width="60" height="60" class="book-image">
+                        {% else %}
+                            <span class="no-image">No Image</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-links">
+                            <a href="/myapp/librarian_book_edit_get/{{ i.id }}#a" class="edit-link">Edit</a>
+                            <a href="/myapp/librarian_book_delete/{{ i.id }}" class="delete-link" onclick="return confirm('Are you sure you want to delete this Book?');">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="empty-row">
+                    <td colspan="9">No books found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

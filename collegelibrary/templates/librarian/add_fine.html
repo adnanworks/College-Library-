@@ -1,0 +1,266 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{##}
+{##}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#    <h2>Add Fine</h2>#}
+{##}
+{#    <form method="post" action="/myapp/addfine_post/">#}
+{#        {% csrf_token %}#}
+{##}
+{#        <label for="fine">Enter Fine Amount:</label><br>#}
+{#        <input type="number" id="fine" name="fineamount" placeholder="Enter fine amount" required><br><br>#}
+{##}
+{#       <input type="hidden" name="issue_id" value="{{ i.id }}">#}
+{##}
+{##}
+{#        <button type="submit">Add Fine</button>#}
+{#    </form>#}
+{##}
+{##}
+{#</html>#}
+{#{% endblock %}#}
+
+
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Add Fine</title>
+  <style>
+    /* base reset + box-sizing for predictable widths */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* center page content while allowing some top spacing */
+    .page-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 36px 20px; /* small side padding so container doesn't touch edges on mobile */
+    }
+
+    /* the card */
+    .add-fine-container {
+      width: 100%;
+      max-width: 780px;      /* control card width */
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 10px 30px rgba(20,20,20,0.06);
+      border: 1px solid rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* messages: full width and aligned with form */
+    .messages-container {
+      width: 100%;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      background: linear-gradient(135deg,#dff3e8,#c8ead7);
+      color: #155724;
+      border: 1px solid #b8dfc2;
+      margin-bottom: 8px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .fine-illustration {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      background: linear-gradient(180deg,#ffefef,#fff6f6);
+      font-size: 34px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #22303f;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .page-sub {
+      color: #56707f;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    /* form layout: labels and inputs align in a single column */
+    .fine-form {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .form-row { display:flex; flex-direction:column; gap:8px; width:100%; }
+
+    label {
+      font-size: 0.95rem;
+      color: #2c3e50;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .amount-prefix {
+      position: relative;
+      width: 100%;
+    }
+
+    .rupee-symbol {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      font-weight: 700;
+      color: #27ae60;
+      pointer-events: none;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      padding-left: 44px;             /* leave room for rupee symbol */
+      border-radius: 10px;
+      border: 1.5px solid #e6e9ec;
+      font-size: 1rem;
+      font-weight: 500;
+      background: #ffffff;
+      transition: box-shadow .18s ease, border-color .18s ease, transform .08s ease;
+    }
+
+    /* when rupee symbol should not overlap (for hidden/other inputs) */
+    .no-prefix input { padding-left: 16px; }
+
+    input:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 6px 18px rgba(52,152,219,0.08);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg,#27ae60,#219a52);
+      color: #fff;
+      font-size: 0.98rem;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(33,154,82,0.18); }
+
+    /* small helper row for centering hidden input and small text */
+    .meta-row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:6px; }
+
+    /* responsive tweaks */
+    @media (max-width: 560px) {
+      .add-fine-container { padding: 20px; border-radius: 12px; }
+      .fine-illustration { width:56px; height:56px; font-size:28px; }
+      input[type="number"] { padding-left:44px; padding:12px 14px; font-size:0.98rem; }
+      .page-title { font-size:1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="add-fine-container">
+
+      <div class="messages-container">
+        {% for i in messages %}
+          <div class="message">{{ i }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="header-row" aria-hidden="true">
+        <div class="fine-illustration">💰</div>
+        <div style="flex:1">
+          <h2 class="page-title">Add Fine</h2>
+          <div class="page-sub">Enter the fine amount for this issue record.</div>
+        </div>
+      </div>
+
+      <form class="fine-form" method="post" action="/myapp/addfine_post/">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label for="fine">Enter Fine Amount</label>
+          <div class="amount-prefix">
+            <span class="rupee-symbol">₹</span>
+            <input id="fine" name="fineamount" type="number" placeholder="0.00" min="0" step="0.01" required aria-label="Fine amount">
+          </div>
+        </div>
+
+        <!-- Keep the hidden issue id, aligned with form width -->
+        <div class="form-row no-prefix" style="display:none;">
+          <input type="hidden" name="issue_id" value="{{ i.id }}">
+        </div>
+
+        <button type="submit" class="submit-btn">Add Fine</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    // simple client-side guard: clamp and normalize value
+    (function(){
+      const fine = document.getElementById('fine');
+      if(!fine) return;
+      fine.addEventListener('input', function(){
+        // prevent non-numeric garbage and clamp
+        let v = parseFloat(this.value);
+        if (Number.isNaN(v)) { this.value = ''; return; }
+        if (v < 0) v = 0;
+        // optional max clamp (uncomment if you want)
+        // if (v > 100000) v = 100000;
+        // keep two decimals
+        this.value = Math.round(v * 100) / 100;
+      });
+    })();
+  </script>
+</body>
+</html>
+{% endblock %}
+
+

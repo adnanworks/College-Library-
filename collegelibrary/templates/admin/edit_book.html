@@ -1,0 +1,300 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Edit Book</title>#}
+{#</head>#}
+{#<body>#}
+{#    <h1>Edit Book</h1>#}
+{##}
+{#    <form action="/myapp/admin_book_edit_post/" method="post" enctype="multipart/form-data">#}
+{#        {% csrf_token %}#}
+{#        <input type="hidden" value="{{ i.id }}" name="id">#}
+{##}
+{#        <label>Book Name:</label>#}
+{#        <input type="text" name="bookname" value="{{ i.name }}" required><br><br>#}
+{##}
+{#        <label>Author Name:</label>#}
+{#        <input type="text" name="authorname" value="{{ i.authorname }}" required><br><br>#}
+{##}
+{#        <label>Price (₹):</label>#}
+{#        <input type="number" step="0.01" name="price" value="{{ i.price }}" min="0" required><br><br>#}
+{##}
+{#        <label>Details:</label>#}
+{#        <input type="text" name="details" value="{{ i.details }}" required><br><br>#}
+{##}
+{##}
+{#        <label>Language:</label>#}
+{#        <select name="language" required>#}
+{#            <option value="">Select skin type</option>#}
+{#            <option value="english" {% if i.language == "english" %}selected{% endif %}>English</option>#}
+{#            <option value="hindi" {% if i.language == "hindi" %}selected{% endif %}>Hindi</option>#}
+{#            <option value="malayalam" {% if i.language == "malayalam" %}selected{% endif %}>Malayalam</option>#}
+{#            <option value="tamil" {% if i.language == "tamil" %}selected{% endif %}>Tamil</option>#}
+{#            <option value="kannada" {% if i.language == "kannada" %}selected{% endif %}>Kannada</option>#}
+{#            <option value="sanskrit" {% if i.language == "sanskrit" %}selected{% endif %}>Sanskrit</option>#}
+{#        </select><br><br>#}
+{##}
+{#        {% if i.image %}#}
+{#        <p>Current Image:</p>#}
+{#        <img src="{{ i.image.url }}" alt="Current Book Image" width="150"><br><br>#}
+{#        {% endif %}#}
+{##}
+{#        <label>Change Image:</label>#}
+{#        <input type="file" name="bookimage" accept="image/*"><br><br>#}
+{##}
+{#        <label>Details:</label>#}
+{#        <input type="number" min="1900" max="2099" name="eYear" value="{{ i.establishedyear }}" required><br><br>#}
+{##}
+{##}
+{#        <button type="submit">Update Book Details</button>#}
+{#    </form>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        box-sizing: border-box;
+        background: #f9fafb;
+    }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    .page-wrapper {
+        width: 100vw;
+        min-height: 100vh;
+        background-color: #f9fafb;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #1f2937;
+        line-height: 1.6;
+        padding: 0;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        padding: 1.2rem;
+        border: 1px solid #e5e7eb;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 1.2rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+    }
+
+    .page-header p {
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .form-group {
+        margin-bottom: 1.1rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        outline: none;
+    }
+
+    .image-preview {
+        text-align: center;
+        margin: 0.7rem 0;
+    }
+
+    .current-image {
+        max-width: 200px;
+        border-radius: 8px;
+        border: 2px solid #e5e7eb;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .file-input-custom {
+        border: 2px dashed #e5e7eb;
+        border-radius: 8px;
+        padding: 1.2rem;
+        text-align: center;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .file-input-custom:hover {
+        border-color: #4361ee;
+        background-color: rgba(67,97,238,0.05);
+    }
+
+    .file-input-wrapper input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #4361ee, #3a56d4);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: 0.3s ease;
+        display: block;
+        width: 100%;
+        margin-top: 1.1rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 0.7rem;
+        }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="form-container">
+        <div class="page-header">
+            <h1>Edit Book Details</h1>
+            <p>Update book information in the library collection</p>
+        </div>
+
+        <form action="/myapp/admin_book_edit_post/" method="post" enctype="multipart/form-data" id="editBookForm">
+            {% csrf_token %}
+            <input type="hidden" value="{{ i.id }}" name="id">
+
+            <div class="form-group">
+                <label class="form-label">Book Name</label>
+                <input type="text" class="form-control" name="bookname" value="{{ i.name }}" required  pattern="[a-z A-Z]+" title="letters only available">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Author Name</label>
+                <input type="text" class="form-control" name="authorname" value="{{ i.authorname }}" required  pattern="[a-z A-Z]+" title="letters only available" >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Price (₹)</label>
+                <input type="number" class="form-control" name="price" value="{{ i.price }}" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Details</label>
+                <input type="text" class="form-control" name="details" value="{{ i.details }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Language</label>
+                <select class="form-select" name="language" required>
+                    <option value="">Select language</option>
+                    <option value="english" {% if i.language == "english" %}selected{% endif %}>English</option>
+                    <option value="hindi" {% if i.language == "hindi" %}selected{% endif %}>Hindi</option>
+                    <option value="malayalam" {% if i.language == "malayalam" %}selected{% endif %}>Malayalam</option>
+                    <option value="tamil" {% if i.language == "tamil" %}selected{% endif %}>Tamil</option>
+                    <option value="kannada" {% if i.language == "kannada" %}selected{% endif %}>Kannada</option>
+                    <option value="sanskrit" {% if i.language == "sanskrit" %}selected{% endif %}>Sanskrit</option>
+                </select>
+            </div>
+
+            {% if i.image %}
+            <div class="form-group">
+                <label class="form-label">Current Image</label>
+                <div class="image-preview">
+                    <img src="{{ i.image.url }}" alt="Book Image" class="current-image">
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label">Change Image</label>
+                <div class="file-input-wrapper">
+                    <div class="file-input-custom">📁 Click to upload new book cover image</div>
+                    <input type="file" name="bookimage" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Publication Year</label>
+                <input type="number" class="form-control" name="eYear" min="1900" max="2099" value="{{ i.establishedyear }}" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Update Book Details</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const inputFile = document.querySelector('input[name="bookimage"]');
+    const customBox = document.querySelector('.file-input-custom');
+
+    inputFile.addEventListener('change', function() {
+        if (this.files.length) {
+            customBox.textContent = "📁 " + this.files[0].name;
+            customBox.style.borderColor = "#10b981";
+            customBox.style.backgroundColor = "rgba(16, 185, 129, 0.05)";
+        } else {
+            customBox.textContent = "📁 Click to upload new book cover image";
+            customBox.style.borderColor = "#e5e7eb";
+            customBox.style.backgroundColor = "#f8f9fa";
+        }
+    });
+});
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,245 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{##}
+{#<body>#}
+{##}
+{#<table border="1" width="200" class="table table-striped">#}
+{#    <tr>#}
+{#        <th>Username</th>#}
+{#        <th>Complaint</th>#}
+{#        <th>Date</th>#}
+{#        <th>Reply</th>#}
+{#    </tr>#}
+{##}
+{#    {% for i in data %}#}
+{#    <tr>#}
+{#        <td>{{ i.LOGIN.first_name }}</td>#}
+{#        <td>{{ i.complaint }}</td>#}
+{#        <td>{{ i.date }}</td>#}
+{#        <td>#}
+{#            {% if i.reply == 'pending' %}#}
+{#                <a href="/myapp/admin_compl_reply_get/{{ i.id }}" class="reply-btn">Send Reply</a>#}
+{#            {% else %}#}
+{#                <div class="reply-text">{{ i.reply }}</div>#}
+{#            {% endif %}#}
+{#        </td>#}
+{#    </tr>#}
+{#    {% endfor %}#}
+{#</table>#}
+{##}
+{##}
+{#{% endblock %}#}
+
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Complaints Management</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .complaints-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            border: 1px solid #ddd;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 2px;
+        }
+
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+        }
+
+        .complaints-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .complaints-table th,
+        .complaints-table td {
+            padding: 18px 16px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+
+        .complaints-table th {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .complaints-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .complaints-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .complaints-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .complaint-text {
+            max-width: 300px;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .date-badge {
+            background: #f1f3f5;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .reply-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .reply-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #1f6399);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .reply-text {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+            word-wrap: break-word;
+        }
+
+        .username {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 768px) {
+            .complaints-container {
+                padding: 25px;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .complaints-table th,
+            .complaints-table td {
+                padding: 12px 10px;
+                font-size: 0.85rem;
+            }
+
+            .reply-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+        {% for i in messages %}
+            <div class="message
+                {% if 'success' in i.tags %}message-success
+                {% elif 'error' in i.tags %}message-error
+                {% else %}message-info{% endif %}">
+                {{ i }}
+            </div>
+        {% endfor %}
+    <div class="complaints-container">
+        <h1 class="page-title">Complaints Management</h1>
+
+        <table class="complaints-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Complaint</th>
+                    <th>Date</th>
+                    <th>Reply</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr>
+                    <td class="username">{{ i.LOGIN.first_name }}</td>
+                    <td class="complaint-text">{{ i.complaint }}</td>
+                    <td><span class="date-badge">{{ i.date }}</span></td>
+                    <td>
+                        {% if i.reply == 'pending' %}
+                            <a href="/myapp/admin_compl_reply_get/{{ i.id }}" class="reply-btn">Send Reply</a>
+                        {% else %}
+                            <div class="reply-text">{{ i.reply }}</div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">No complaints found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+{% endblock %}
+

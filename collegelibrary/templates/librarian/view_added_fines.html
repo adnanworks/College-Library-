@@ -1,0 +1,321 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#<h1>View Added Fines</h1>#}
+{#<div>#}
+{#  <div>#}
+{#    <table border="1">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>Sl no</th>#}
+{#          <th>Name</th>#}
+{#          <th>Amount</th>#}
+{#          <th>Booked Date</th>#}
+{#          <th>Actual Return Date</th>#}
+{#          <th>Status</th>#}
+{#          <th>Action</th>#}
+{#          <th>Remove</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td>{{ i.ISSUE.LOGIN.first_name }}</td>#}
+{#          <td>{{ i.amount }}</td>#}
+{#          <td>₹{{ i.ISSUE.issuedate }}</td>#}
+{#          <td>{{ i.ISSUE.returndate }}</td>#}
+{#          <td>{{ i.status }}</td>#}
+{#          <td>#}
+{#            <a href="/myapp/librarian_fine_markpaid/{{ i.id }}" onclick="return confirm('Are you sure you want to mark as paid this Fine?');">Mark Paid</a>#}
+{#          </td>#}
+{#          <td>#}
+{#            <a href="/myapp/librarian_fine_delete/{{ i.id }}" onclick="return confirm('Are you sure you want to remove this Fine?');">Remove</a>#}
+{#          </td>#}
+{#        </tr>#}
+{#        {% empty %}#}
+{##}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{#</div>#}
+{##}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Added Fines</title>
+  <style>
+    /* Reset and layout balance */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 36px 20px;
+      width: 100%;
+    }
+
+    .fines-container {
+      width: 100%;
+      max-width: 1200px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      padding: 36px 32px;
+    }
+
+    /* Message box styling */
+    .messages-container { margin-bottom: 24px; }
+    .message {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      background: linear-gradient(135deg,#dff3e8,#c8ead7);
+      color: #155724;
+      border: 1px solid #b8dfc2;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    /* Title */
+    .page-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 0 0 40px 0;
+      position: relative;
+    }
+
+    .page-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(90deg, #3498db, #2980b9);
+      border-radius: 2px;
+    }
+
+    /* Table layout */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .fines-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .fines-table thead {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .fines-table th,
+    .fines-table td {
+      padding: 16px 14px;
+      text-align: left;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .fines-table th {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .fines-table tbody tr:hover {
+      background-color: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .amount {
+      font-weight: 600;
+      color: #e74c3c;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: inline-block;
+    }
+
+    .status-paid {
+      background: linear-gradient(135deg, #27ae60, #219a52);
+      color: white;
+    }
+
+    .status-pending {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: white;
+    }
+
+    .action-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-link {
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .mark-paid {
+      background: linear-gradient(135deg, #27ae60, #219a52);
+      color: white;
+    }
+
+    .mark-paid:hover {
+      background: linear-gradient(135deg, #219a52, #1e8449);
+      box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .remove {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: white;
+    }
+
+    .remove:hover {
+      background: linear-gradient(135deg, #c0392b, #a93226);
+      box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #7f8c8d;
+      font-size: 1rem;
+      background: #f9fafb;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .fines-container { padding: 28px 22px; }
+      .fines-table th, .fines-table td { padding: 14px 10px; font-size: 0.9rem; }
+      .page-title { font-size: 1.8rem; }
+    }
+
+    @media (max-width: 600px) {
+      .page-wrapper { padding: 24px 12px; }
+      .fines-container { padding: 20px; border-radius: 12px; }
+      .fines-table { font-size: 0.85rem; }
+      .action-links { flex-direction: column; gap: 6px; }
+      .action-link { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="fines-container">
+
+      <div class="messages-container">
+        {% for i in messages %}
+          <div class="message">{{ i }}</div>
+        {% endfor %}
+      </div>
+
+      <h1 class="page-title">View Added Fines</h1>
+
+      <div class="table-wrapper">
+        <table class="fines-table">
+          <thead>
+            <tr>
+              <th>Sl No</th>
+              <th>Name</th>
+              <th>Amount</th>
+              <th>Booked Date</th>
+              <th>Actual Return Date</th>
+              <th>Status</th>
+{#              <th>Action</th>#}
+{#              <th>Remove</th>#}
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in data %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ i.ISSUE.LOGIN.first_name }}</td>
+              <td class="amount">₹{{ i.amount }}</td>
+              <td>{{ i.ISSUE.issuedate }}</td>
+              <td>{{ i.ISSUE.returndate }}</td>
+              <td>
+                <span class="status-badge {% if i.status == 'Paid' %}status-paid{% else %}status-pending{% endif %}">
+                  {{ i.status }}
+                </span>
+              </td>
+{#              <td>#}
+{#                <a href="/myapp/librarian_fine_markpaid/{{ i.id }}" class="action-link mark-paid"#}
+{#                   onclick="return confirm('Are you sure you want to mark this fine as paid?');">#}
+{#                   Mark Paid#}
+{#                </a>#}
+{#              </td>#}
+{#              <td>#}
+{#                <a href="/myapp/librarian_fine_delete/{{ i.id }}" class="action-link remove"#}
+{#                   onclick="return confirm('Are you sure you want to remove this fine?');">#}
+{#                   Remove#}
+{#                </a>#}
+{#              </td>#}
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" class="empty-state">No fines found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
+{% endblock %}

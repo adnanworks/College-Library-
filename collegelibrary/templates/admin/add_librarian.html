@@ -1,0 +1,443 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h2>Add Librarian</h2>#}
+{#<form method="post" action="/myapp/admin_add_librarian_post/" enctype="multipart/form-data">#}
+{#    {% csrf_token %}#}
+{##}
+{#    <div>#}
+{#        <label>Name</label>#}
+{#        <input type="text" name="name">#}
+{#    </div>#}
+{##}
+{#    <div>#}
+{#        <label>Email</label>#}
+{#        <input type="email" name="email">#}
+{#    </div>#}
+{##}
+{#    <div>#}
+{#        <label>Place</label>#}
+{#        <input type="text" name="place">#}
+{#    </div>#}
+{##}
+{#    <div>#}
+{#        <label>Phone</label>#}
+{#        <input type="number" name="phone">#}
+{#    </div>#}
+{##}
+{#    <div>#}
+{#        <label>Upload Photo</label>#}
+{#        <input type="file" name="imageUpload">#}
+{#    </div>#}
+{##}
+{#    <div>#}
+{#        <label>Qualification</label>#}
+{#        <input type="text" name="qualification">#}
+{#    </div>#}
+{##}
+{##}
+{#    <button type="submit">Add Librarian</button>#}
+{#</form>#}
+{##}
+{##}
+{##}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Librarian - Library Management</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #6c757d;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8f9fa;
+            --dark: #1f2937;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        body {
+            background-color: #f9fafb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0 0 0.5rem 0;
+        }
+
+        .page-subtitle {
+            color: var(--secondary);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            border: 1px solid var(--border);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-control:invalid {
+            border-color: var(--danger);
+        }
+
+        .form-control:valid {
+            border-color: var(--success);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-custom {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            background-color: var(--light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .file-input-custom:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-input-text {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-input-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin-top: 1rem;
+            box-sizing: border-box;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .validation-message {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-control:invalid + .validation-message {
+            display: block;
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            margin-top: 0.25rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        /* Fix for container width and responsiveness */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                padding: 15px;
+                max-width: 100%;
+            }
+
+            .form-card {
+                padding: 1.5rem;
+                margin: 0;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .form-card {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Ensure form fits within viewport */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Add New Librarian</h1>
+        <p class="page-subtitle">Register a new librarian to manage library operations</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post" action="/myapp/admin_add_librarian_post/" enctype="multipart/form-data" id="addLibrarianForm">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="name" required placeholder="Enter librarian's full name" pattern="[a-z A-Z]*" title="letters only available">
+                <div class="validation-message">Please enter a valid name</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" name="email" required placeholder="Enter email address">
+                <div class="validation-message">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Place</label>
+                    <input type="text" class="form-control" name="place" required placeholder="Enter city/town">
+                    <div class="validation-message">Please enter a valid place</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="phone"
+                        required
+                        placeholder="Enter phone number"
+                        pattern="[6-9][0-9]{9}"
+                        title="Enter a valid 10-digit phone number starting with 6, 7, 8, or 9"
+                    >
+                    <div class="validation-message" style="display:none; color:red;">Please enter a valid phone number</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Qualification</label>
+                <input type="text" class="form-control" name="qualification" required placeholder="Enter educational qualification">
+                <div class="validation-message">Please enter qualification details</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Profile Photo</label>
+                <div class="file-input-wrapper">
+                    <div class="file-input-custom">
+                        <div class="file-input-icon">📷</div>
+                        <div class="file-input-text">Click to upload profile photo</div>
+                    </div>
+                    <input type="file" class="form-control" name="imageUpload" accept="image/*">
+                </div>
+                <div class="input-hint">Optional: Upload JPG, PNG, or GIF (Max 5MB)</div>
+            </div>
+
+            <button type="submit" class="btn-submit">Add Librarian</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('addLibrarianForm');
+        const fileInput = document.querySelector('input[name="imageUpload"]');
+        const fileInputCustom = document.querySelector('.file-input-custom');
+        const fileInputText = document.querySelector('.file-input-text');
+
+        // File input styling
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const fileName = this.files[0].name;
+                fileInputText.textContent = fileName;
+                fileInputCustom.style.borderColor = '#10b981';
+                fileInputCustom.style.backgroundColor = 'rgba(16, 185, 129, 0.05)';
+            } else {
+                fileInputText.textContent = 'Click to upload profile photo';
+                fileInputCustom.style.borderColor = '#e5e7eb';
+                fileInputCustom.style.backgroundColor = '#f8f9fa';
+            }
+        });
+
+        // Real-time validation
+        const inputs = form.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+
+            input.addEventListener('input', function() {
+                // Remove error styling when user starts typing
+                if (this.validity.valid) {
+                    this.style.borderColor = '#10b981';
+                }
+            });
+        });
+
+        function validateField(field) {
+            if (!field.validity.valid) {
+                field.style.borderColor = '#ef4444';
+            } else {
+                field.style.borderColor = '#10b981';
+            }
+        }
+
+        // Phone number validation
+        const phoneInput = document.querySelector('input[name="phone"]');
+        phoneInput.addEventListener('input', function() {
+            if (this.value.length > 15) {
+                this.value = this.value.slice(0, 15);
+            }
+        });
+
+        // Form submission validation
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (input.hasAttribute('required')) {
+                    validateField(input);
+                    if (!input.validity.valid) {
+                        isValid = false;
+                    }
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields correctly.');
+            }
+        });
+    });
+</script>
+</body>
+</html>
+{% endblock %}

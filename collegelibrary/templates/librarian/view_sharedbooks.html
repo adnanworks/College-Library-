@@ -1,0 +1,410 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#<h1>View books</h1>#}
+{#<div>#}
+{#  <div>#}
+{#    <table border="1">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>Sl no</th>#}
+{#          <th>Student Name</th>#}
+{#          <th>Book name</th>#}
+{#          <th>Details</th>#}
+{#          <th>Language</th>#}
+{#          <th>Established year</th>#}
+{#          <th>Image</th>#}
+{#          <th>Actions</th>#}
+{##}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td>{{ i.name }}</td>#}
+{#          <td>{{ i.OLD_BOOK.name }}</td>#}
+{#          <td>{{ i.OLD_BOOK.details }}</td>#}
+{#          <td>{{ i.OLD_BOOK.language }}</td>#}
+{#          <td>{{ i.OLD_BOOK.establishedyear }}</td>#}
+{#          <td>#}
+{#            {% if i.OLD_BOOK.image %}#}
+{#              <img src="{{ i.OLD_BOOK.image.url }}" alt="{{ i.name }}" width="60" height="60">#}
+{#            {% else %}#}
+{#              No Image#}
+{#            {% endif %}#}
+{#          </td>#}
+{#          <td>#}
+{#                <form method="post" action="/myapp/libr_verify_sharedbooks/">#}
+{#                    {% csrf_token %}#}
+{#                    {% if i.status == 'Pending' %}#}
+{#                        <button type="submit" name="accept" value="{{ i.id }}" class="btn-action reject">Accept</button>#}
+{#                        <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>#}
+{#                    {% elif i.status == 'Accepted' %}#}
+{#                        <button type="submit" name="reject" value="{{ i.id }}" class="btn-action accept">Reject</button>#}
+{#                    {% elif i.status == 'Rejected' %}#}
+{#                        <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>#}
+{#                    {% endif %}#}
+{#                </form>#}
+{#            </td>#}
+{##}
+{#        </tr>#}
+{#        {% empty %}#}
+{##}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{#</div>#}
+{##}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .shared-books-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .messages-container {
+        margin-bottom: 25px;
+    }
+
+    .message {
+        padding: 15px 20px;
+        margin: 10px 0;
+        border-radius: 12px;
+        font-weight: 500;
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        border: 1px solid #b8dfc2;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: #2c3e50;
+        margin-bottom: 40px;
+        letter-spacing: -0.5px;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2980b9);
+        border-radius: 2px;
+    }
+
+    .shared-books-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .shared-books-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .shared-books-table th {
+        padding: 20px 16px;
+        text-align: left;
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shared-books-table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .shared-books-table tbody tr:hover {
+        background-color: #f8fafc;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .shared-books-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .shared-books-table td {
+        padding: 18px 16px;
+        color: #2d3748;
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .book-image {
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #e9ecef;
+        transition: transform 0.3s ease;
+    }
+
+    .book-image:hover {
+        transform: scale(1.8);
+        z-index: 10;
+        position: relative;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .no-image {
+        color: #a0aec0;
+        font-style: italic;
+        font-size: 0.9rem;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+        color: white;
+    }
+
+    .status-accepted {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .status-rejected {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .action-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-action.accept {
+        background: linear-gradient(135deg, #27ae60, #219a52);
+        color: white;
+    }
+
+    .btn-action.accept:hover {
+        background: linear-gradient(135deg, #219a52, #1e8449);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+    }
+
+    .btn-action.reject {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+    }
+
+    .btn-action.reject:hover {
+        background: linear-gradient(135deg, #c0392b, #a93226);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+    }
+
+    .shared-books-table tbody tr:nth-child(even) {
+        background-color: #fafbfc;
+    }
+
+    .shared-books-table tbody tr:nth-child(even):hover {
+        background-color: #f1f5f9;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #7f8c8d;
+        font-size: 1.1rem;
+        background: #f8f9fa;
+    }
+
+    @media (max-width: 1200px) {
+        .shared-books-container {
+            margin: 20px;
+        }
+
+        .shared-books-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .shared-books-container {
+            padding: 30px 25px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .shared-books-table th,
+        .shared-books-table td {
+            padding: 14px 12px;
+            font-size: 0.85rem;
+        }
+
+        .action-form {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .book-image {
+            width: 50px;
+            height: 50px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .shared-books-container {
+            padding: 25px 20px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+        }
+
+        .shared-books-table th,
+        .shared-books-table td {
+            padding: 12px 8px;
+            font-size: 0.8rem;
+        }
+
+        .book-image {
+            width: 40px;
+            height: 40px;
+        }
+    }
+</style>
+
+<div class="shared-books-container">
+    <div class="messages-container">
+        {% for i in messages %}
+            <div class="message">{{ i }}</div>
+        {% endfor %}
+    </div>
+
+    <h1 class="page-title">View Shared Books</h1>
+
+    <table class="shared-books-table">
+        <thead>
+            <tr>
+                <th>Sl no</th>
+                <th>Student Name</th>
+                <th>Book name</th>
+                <th>Details</th>
+                <th>Language</th>
+                <th>Established year</th>
+                <th>Image</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in data %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.OLD_BOOK.STUDENT.name }}</td>
+                <td>{{ i.OLD_BOOK.name }}</td>
+                <td>{{ i.OLD_BOOK.details }}</td>
+                <td>{{ i.OLD_BOOK.language }}</td>
+                <td>{{ i.OLD_BOOK.establishedyear }}</td>
+                <td>
+                    {% if i.OLD_BOOK.image %}
+                        <img src="{{ i.OLD_BOOK.image.url }}" alt="{{ i.name }}" width="60" height="60" class="book-image">
+                    {% else %}
+                        <span class="no-image">No Image</span>
+                    {% endif %}
+                </td>
+                <td>{{ i.status }}</td>
+                <td>
+                    <form method="post" action="/myapp/libr_verify_sharedbooks/" class="action-form">
+                        {% csrf_token %}
+                        {% if i.status == 'pending' %}
+                            <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>
+                            <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>
+                        {% elif i.status == 'Accepted' %}
+                            <button type="submit" name="reject" value="{{ i.id }}" class="btn-action reject">Reject</button>
+                        {% elif i.status == 'Rejected' %}
+                            <button type="submit" name="accept" value="{{ i.id }}" class="btn-action accept">Accept</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="empty-state">No shared books found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,262 @@
+{#{% extends 'admin/home.html' %}#}
+{#{% block body %}#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{# <table width="200" border="1" class="table table-bordered">#}
+{#        <tr>#}
+{#            <td>Name</td>#}
+{#            <td>Feedback</td>#}
+{#            <td>Date</td>#}
+{#        </tr>#}
+{#             {% for i in data %}#}
+{#        <tr>#}
+{#            <td>{{ i.LOGIN.first_name }}</td>#}
+{#            <td>{{ i.feedback }}</td>#}
+{#            <td>{{ i.date }}</td>#}
+{#        </tr>#}
+{#       {% endfor %}#}
+{# </table>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+
+{% extends 'admin/home.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback Management</title>
+    <style>
+        /* Reset and remove all gaps */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .feedback-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0;
+            overflow: hidden; /* removes inner white gaps */
+            border: none;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #2c3e50;
+            margin: 30px 0;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 2px;
+        }
+
+        .feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-spacing: 0;
+            margin: 0;
+        }
+
+        .feedback-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .feedback-table th,
+        .feedback-table td {
+            padding: 18px 16px;
+            text-align: left;
+            font-size: 0.95rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feedback-table th {
+            text-transform: uppercase;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .feedback-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .feedback-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .feedback-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .feedback-text {
+            line-height: 1.5;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #3498db;
+            margin: 0;
+            font-style: italic;
+            color: #2c3e50;
+        }
+
+        .date-badge {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            background: #f8f9fa;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .feedback-container {
+                width: 95%;
+            }
+            .feedback-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+                margin-bottom: 25px;
+            }
+
+            .feedback-table th,
+            .feedback-table td {
+                padding: 12px 10px;
+                font-size: 0.85rem;
+            }
+
+            .user-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .feedback-table th,
+            .feedback-table td {
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+
+            .user-name {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="feedback-container">
+        <h1 class="page-title">User Feedback</h1>
+
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Feedback</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr>
+                    <td>
+                        <div class="user-name">
+                            <div class="user-avatar">{{ i.LOGIN.first_name|first|upper }}</div>
+                            {{ i.LOGIN.first_name }}
+                        </div>
+                    </td>
+                    <td><div class="feedback-text">{{ i.feedback }}</div></td>
+                    <td><span class="date-badge">{{ i.date }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No feedback received yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+{% endblock %}

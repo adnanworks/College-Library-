@@ -1,0 +1,270 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<h2>View Issues</h2>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#   <table>#}
+{#    </table><br>#}
+{#    <table width="200" class="table table-hover" border="1">#}
+{#        <tr>#}
+{#            <td>Book Name</td>#}
+{#            <td>Student Name</td>#}
+{#            <td>Issue Date</td>#}
+{#            <td>Actual Return Date</td>#}
+{#            <td>Status</td>#}
+{#            <td>Fine</td>#}
+{#            <td>Actions</td>#}
+{#        </tr>#}
+{#        {% for i in data %}#}
+{#          <tr>#}
+{#            <td>{{ i.REQUEST.BOOK.name }}</td>#}
+{#            <td>{{ i.LOGIN.first_name }}</td>#}
+{#            <td>{{ i.issuedate }}</td>#}
+{#            <td>{{ i.returndate }}</td>#}
+{#            <td>{{ i.status }}</td>#}
+{#            <td>{{ i.fine }}</td>#}
+{#            <td>#}
+{#                <form method="post" action="/myapp/libr_handleissue_post/">#}
+{#                    {% csrf_token %}#}
+{#                    {% if i.status == 'Issued' %}#}
+{#                        <button type="submit" name="returned" value="{{ i.id }}" class="btn-action reject">Mark as Returned</button>#}
+{#                        <button type="submit" name="notreturned" value="{{ i.id }}" class="btn-action reject">Mark as Not-Returned</button>#}
+{#                    {% elif i.status == 'Returned' %}#}
+{#                        <button type="submit" name="notreturned" value="{{ i.id }}" class="btn-action accept">Mark as Not-Returned</button>#}
+{#                    {% elif i.status == 'Not-Returned' %}#}
+{#                        <button type="submit" name="returned" value="{{ i.id }}" class="btn-action accept">Mark as Returned</button>#}
+{#                        <a href="/myapp/addfine_get/{{ i.id }}">Add/Edit fine</a>#}
+{#                    {% endif %}#}
+{#                </form>#}
+{#            </td>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+{#    </table>#}
+{#</body>#}
+{##}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+
+<meta charset="UTF-8">
+<title>View Issues</title>
+<style>
+    .issues-page {
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: calc(100vh - 120px);
+    }
+
+    .issues-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .messages-container {
+        margin-bottom: 25px;
+    }
+
+    .message {
+        padding: 15px 20px;
+        margin: 10px 0;
+        border-radius: 12px;
+        font-weight: 500;
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        border: 1px solid #b8dfc2;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 2.3rem;
+        font-weight: 300;
+        color: #2c3e50;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2980b9);
+        border-radius: 2px;
+    }
+
+    .issues-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .issues-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .issues-table th, .issues-table td {
+        padding: 16px;
+        text-align: left;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-issued { background: #f39c12; color: white; }
+    .status-returned { background: #27ae60; color: white; }
+    .status-not-returned { background: #e74c3c; color: white; }
+
+    .fine-amount {
+        font-weight: 600;
+        color: #e74c3c;
+    }
+
+    .fine-zero { color: #27ae60; }
+
+    .btn-action, .fine-link {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-action.returned {
+        background: #27ae60;
+        color: white;
+    }
+
+    .btn-action.not-returned {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .fine-link {
+        background: #3498db;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .fine-link:hover, .btn-action:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px 0;
+        color: #7f8c8d;
+        font-size: 1.1rem;
+    }
+
+    .action-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="issues-page">
+    <div class="issues-container">
+        <div class="messages-container">
+            {% for i in messages %}
+                <div class="message">{{ i }}</div>
+            {% endfor %}
+        </div>
+
+        <h2 class="page-title">View Issues</h2>
+
+        <table class="issues-table">
+            <thead>
+                <tr>
+                    <th>Book Name</th>
+                    <th>Student Name</th>
+                    <th>Issue Date</th>
+                    <th>Actual Return Date</th>
+                    <th>Status</th>
+                    <th>Fine</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr>
+                    <td>{{ i.REQUEST.BOOK.name }}</td>
+                    <td>{{ i.LOGIN.first_name }}</td>
+                    <td>{{ i.issuedate }}</td>
+                    <td>{{ i.returndate }}</td>
+                    <td>
+                        <span class="status-badge
+                            {% if i.status == 'Issued' %}status-issued
+                            {% elif i.status == 'Returned' %}status-returned
+                            {% elif i.status == 'Not-Returned' %}status-not-returned
+                            {% endif %}">
+                            {{ i.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="fine-amount {% if i.fine == 0 or not i.fine %}fine-zero{% endif %}">
+                            ₹{{ i.fine|default:0 }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post" action="/myapp/libr_handleissue_post/" class="action-form">
+                            {% csrf_token %}
+                            {% if i.status == 'Issued' %}
+                                <button type="submit" name="returned" value="{{ i.id }}" class="btn-action returned">Returned</button>
+                                <button type="submit" name="notreturned" value="{{ i.id }}" class="btn-action not-returned">Not-Returned</button>
+                            {% elif i.status == 'Returned' %}
+                                <button type="submit" name="notreturned" value="{{ i.id }}" class="btn-action not-returned">Not-Returned</button>
+                            {% elif i.status == 'Not-Returned' %}
+                                <button type="submit" name="returned" value="{{ i.id }}" class="btn-action returned">Returned</button>
+                                <a href="/myapp/addfine_get/{{ i.id }}" class="fine-link">Add Fine</a>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">No book issues found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

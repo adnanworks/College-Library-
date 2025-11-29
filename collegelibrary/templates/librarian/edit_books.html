@@ -1,0 +1,328 @@
+{#{% extends 'librarian/home.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Edit Book</title>#}
+{#</head>#}
+{#<body>#}
+{#{% for i in messages %}#}
+{#    {{ i }}#}
+{#{% endfor %}#}
+{#    <h1>Edit Book</h1>#}
+{##}
+{#    <form action="/myapp/librarian_book_edit_post/" method="post" enctype="multipart/form-data">#}
+{#        {% csrf_token %}#}
+{#        <input type="hidden" value="{{ i.id }}" name="id">#}
+{##}
+{#        <label>Book Name:</label>#}
+{#        <input type="text" name="bookname" value="{{ i.name }}" required><br><br>#}
+{##}
+{#        <label>Author Name:</label>#}
+{#        <input type="text" name="authorname" value="{{ i.authorname }}" required><br><br>#}
+{##}
+{#        <label>Price (₹):</label>#}
+{#        <input type="number" step="0.01" name="price" value="{{ i.price }}" min="0" required><br><br>#}
+{##}
+{#        <label>Details:</label>#}
+{#        <input type="text" name="details" value="{{ i.details }}" required><br><br>#}
+{##}
+{##}
+{#        <label>Language:</label>#}
+{#        <select name="language" required>#}
+{#            <option value="">Select skin type</option>#}
+{#            <option value="english" {% if i.language == "english" %}selected{% endif %}>English</option>#}
+{#            <option value="hindi" {% if i.language == "hindi" %}selected{% endif %}>Hindi</option>#}
+{#            <option value="malayalam" {% if i.language == "malayalam" %}selected{% endif %}>Malayalam</option>#}
+{#            <option value="tamil" {% if i.language == "tamil" %}selected{% endif %}>Tamil</option>#}
+{#            <option value="kannada" {% if i.language == "kannada" %}selected{% endif %}>Kannada</option>#}
+{#            <option value="sanskrit" {% if i.language == "sanskrit" %}selected{% endif %}>Sanskrit</option>#}
+{#        </select><br><br>#}
+{##}
+{#        {% if i.image %}#}
+{#        <p>Current Image:</p>#}
+{#        <img src="{{ i.image.url }}" alt="Current Book Image" width="150"><br><br>#}
+{#        {% endif %}#}
+{##}
+{#        <label>Change Image:</label>#}
+{#        <input type="file" name="bookimage" accept="image/*"><br><br>#}
+{##}
+{#        <label>Details:</label>#}
+{#        <input type="number" min="1900" max="2099" name="eYear" value="{{ i.establishedyear }}" required><br><br>#}
+{##}
+{##}
+{#        <button type="submit">Update Book Details</button>#}
+{#    </form>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
+
+
+{% extends 'librarian/home.html' %}
+{% block body %}
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --text-dark: #2c3e50;
+        --light-bg: #f5f7fa;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--light-bg) 0%, #e4edf5 100%);
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        color: var(--text-dark);
+    }
+
+    .edit-book-page {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: calc(100vh - 80px);
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+    }
+
+    .edit-book-container {
+        width: 100%;
+        max-width: 650px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        display: block;
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 2px;
+        margin: 10px auto 0;
+    }
+
+    .messages-container {
+        margin-bottom: 20px;
+    }
+
+    .message {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+        padding: 12px 16px;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid #b8dfc2;
+        font-weight: 500;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .current-image-section {
+        text-align: center;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 2px dashed #e9ecef;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .current-image-section img {
+        max-width: 150px;
+        border-radius: 10px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        border: 2px solid #fff;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .file-input-wrapper input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-input-label {
+        display: block;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 14px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 500;
+        transition: 0.3s ease;
+    }
+
+    .file-input-label:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--success), #219a52);
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(39, 174, 96, 0.3);
+    }
+
+    @media (max-width: 600px) {
+        .edit-book-container {
+            padding: 25px;
+            margin: 0 10px;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+        }
+    }
+</style>
+
+<div class="edit-book-page">
+    <div class="edit-book-container">
+        <div class="messages-container">
+            {% for i in messages %}
+                <div class="message">{{ i }}</div>
+            {% endfor %}
+        </div>
+
+        <h1 class="page-title">Edit Book</h1>
+
+        <form action="/myapp/librarian_book_edit_post/" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ i.id }}">
+
+            <div class="form-group">
+                <label>Book Name</label>
+                <input type="text" name="bookname" value="{{ i.name }}" required pattern="[a-zA-Z]*" title="Only letters">
+            </div>
+
+            <div class="form-group">
+                <label>Author Name</label>
+                <input type="text" name="authorname" value="{{ i.authorname }}" required pattern="[a-zA-Z]*" title="Only letters">
+            </div>
+
+            <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" step="0.01" name="price" value="{{ i.price }}" min="0" max="10000" required>
+            </div>
+
+            <div class="form-group">
+                <label>Details</label>
+                <input type="text" name="details" value="{{ i.details }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Language</label>
+                <select name="language" required>
+                    <option value="">Select language</option>
+                    <option value="english" {% if i.language == "english" %}selected{% endif %}>English</option>
+                    <option value="hindi" {% if i.language == "hindi" %}selected{% endif %}>Hindi</option>
+                    <option value="malayalam" {% if i.language == "malayalam" %}selected{% endif %}>Malayalam</option>
+                    <option value="tamil" {% if i.language == "tamil" %}selected{% endif %}>Tamil</option>
+                    <option value="kannada" {% if i.language == "kannada" %}selected{% endif %}>Kannada</option>
+                    <option value="sanskrit" {% if i.language == "sanskrit" %}selected{% endif %}>Sanskrit</option>
+                </select>
+            </div>
+
+            {% if i.image %}
+            <div class="current-image-section">
+                <p>Current Image:</p>
+                <img src="{{ i.image.url }}" alt="Book Image">
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label>Change Image</label>
+                <div class="file-input-wrapper">
+                    <input type="file" name="bookimage" accept="image/*" id="bookimage">
+                    <label for="bookimage" class="file-input-label">📁 Choose New Image</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Established Year</label>
+                <input type="number" min="1900" max="2099" name="eYear" value="{{ i.establishedyear }}" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Update Book Details</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('bookimage');
+    const label = document.querySelector('.file-input-label');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            label.textContent = "📁 " + this.files[0].name;
+            label.style.background = "linear-gradient(135deg, #27ae60, #219a52)";
+        } else {
+            label.textContent = "📁 Choose New Image";
+            label.style.background = "linear-gradient(135deg, #667eea, #764ba2)";
+        }
+    });
+});
+</script>
+{% endblock %}
